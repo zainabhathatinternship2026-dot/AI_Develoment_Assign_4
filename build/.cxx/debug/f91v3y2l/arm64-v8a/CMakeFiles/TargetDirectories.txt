@@ -1,0 +1,2 @@
+C:/Users/HP/Desktop/task4/ai_development_assign_4/build/.cxx/debug/f91v3y2l/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/HP/Desktop/task4/ai_development_assign_4/build/.cxx/debug/f91v3y2l/arm64-v8a/CMakeFiles/rebuild_cache.dir
