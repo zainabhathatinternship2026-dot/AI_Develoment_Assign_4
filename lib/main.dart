@@ -1,186 +1,282 @@
-
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart'; // استيراد مكتبة النسخ للحافظة
 
 void main() {
-  runApp(const TaafiApp());
+  runApp(const RecoveryApp());
 }
 
-class TaafiApp extends StatelessWidget {
-  const TaafiApp({super.key});
+class RecoveryApp extends StatelessWidget {
+  const RecoveryApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Taafi',
+      title: 'Mental Recovery',
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6C63FF),
-          brightness: Brightness.light,
-        ),
+        colorSchemeSeed: Colors.teal, // لون أساسي مريح ومناسب للتعافي النفسي
       ),
-      home: const RecoveryHomeScreen(),
+      home: const RecoveryPage(),
     );
   }
 }
 
-class RecoveryHomeScreen extends StatefulWidget {
-  const RecoveryHomeScreen({super.key});
+class RecoveryPage extends StatefulWidget {
+  const RecoveryPage({super.key});
 
   @override
-  State<RecoveryHomeScreen> createState() => _RecoveryHomeScreenState();
+  State<RecoveryPage> createState() => _RecoveryPageState();
 }
 
-class _RecoveryHomeScreenState extends State<RecoveryHomeScreen> {
+class _RecoveryPageState extends State<RecoveryPage> {
+  final Random _random = Random();
+
   final List<String> _quotes = [
-    "Healing is not linear; give yourself grace today.",
-    "Your present circumstances don't determine where you can go; they merely determine where you start.",
-    "One small step today is a giant leap for your inner peace.",
-    "Quiet the mind, and the soul will speak.",
-    "You are stronger than the storm you are walking through.",
+    "Healing is not linear, and that's okay.",
+    "Every day is a new chance to begin again.",
+    "Small steps forward are still progress.",
+    "You have survived every difficult day so far.",
+    "Rest is part of recovery, not a reward.",
+    "Hope grows even in the quietest moments.",
+    "Your strength is greater than your struggles.",
+    "Be patient with yourself; growth takes time.",
+    "One positive thought can change your whole day.",
+    "You are worthy of peace, healing, and happiness."
   ];
 
-  final List<Color> _backgroundColors = [
-    const Color(0xFFF0F4F8),
-    const Color(0xFFE8F5E9),
-    const Color(0xFFFFF3E0),
-    const Color(0xFFF3E5F5),
-    const Color(0xFFE1F5FE),
+  final List<Color> _pastelColors = [
+    const Color(0xFFFDE2E4), // Soft Pink
+    const Color(0xFFE2F0CB), // Light Green
+    const Color(0xFFDDEAF6), // Baby Blue
+    const Color(0xFFFFF1C1), // Soft Yellow
+    const Color(0xFFE8DFF5), // Lavender
+    const Color(0xFFD8F3DC), // Mint
+    const Color(0xFFFFE5D9), // Peach
+    const Color(0xFFE3F6F5), // Aqua
   ];
 
-  int _currentIndex = 0;
+  late String _currentQuote;
+  late Color _backgroundColor;
+
+  // مصفوفة ديناميكية لحفظ العبارات المفضلة (الميزة الثانية)
   final List<String> _favoriteQuotes = [];
 
-  void _nextQuote() {
+  @override
+  void initState() {
+    super.initState();
+    _currentQuote = _quotes.first;
+    _backgroundColor = _pastelColors.first;
+  }
+
+  void _generateHope() {
     setState(() {
-      _currentIndex = (_currentIndex + 1) % _quotes.length;
+      _currentQuote = _quotes[_random.nextInt(_quotes.length)];
+      _backgroundColor = _pastelColors[_random.nextInt(_pastelColors.length)];
     });
   }
 
-  void _toggleFavorite(String quote) {
+  // دالة نسخ النص إلى الحافظة (الميزة الأولى المضافة)
+  void _copyToClipboard() {
+    Clipboard.setData(ClipboardData(text: _currentQuote));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Copied to clipboard! 📋'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  // دالة إضافة/إزالة العبارة من المفضلة
+  void _toggleFavorite() {
     setState(() {
-      if (_favoriteQuotes.contains(quote)) {
-        _favoriteQuotes.remove(quote);
-        _showSnackBar("Removed from favorites");
+      if (_favoriteQuotes.contains(_currentQuote)) {
+        _favoriteQuotes.remove(_currentQuote);
       } else {
-        _favoriteQuotes.add(quote);
-        _showSnackBar("Saved to favorites!");
+        _favoriteQuotes.add(_currentQuote);
       }
     });
   }
 
-  void _copyToClipboard(String quote) {
-    Clipboard.setData(ClipboardData(text: quote));
-    _showSnackBar("Quote copied to clipboard!");
-  }
-
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: const TextStyle(fontFamily: 'Sans-Serif')),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: Colors.grey[900],
-      ),
-    );
-  }
-
+  // عرض قائمة المفضلة داخل Bottom Sheet حديث (الميزة الثالثة المضافة)
   void _showFavoritesBottomSheet() {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setModalState) {
-            return Container(
-              height: MediaQuery.of(context).size.height * 0.6,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            return Padding(
+              padding: const EdgeInsets.all(24.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.between,
                     children: [
-                      Text(
-                        'Saved Reflections',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey[800],
-                          letterSpacing: -0.5,
-                        ),
+                      const Text(
+                        'My Favorite Doses 🤍',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                       ),
-                      Text(
-                        '${_favoriteQuotes.length} items',
-                        style: TextStyle(color: Colors.grey[500], fontSize: 14),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(context),
+                      )
+                    ],
+                  ),
+                  const SizedBox(height: 15),
+                  _favoriteQuotes.isEmpty
+                      ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 30),
+                    child: Center(
+                      child: Text(
+                        'No favorites saved yet. Start adding some hope!',
+                        style: TextStyle(color: Colors.grey, fontSize: 16),
+                      ),
+                    ),
+                  )
+                      : Expanded(
+                    child: ListView.builder(
+                      itemCount: _favoriteQuotes.length,
+                      itemBuilder: (context, index) {
+                        final favQuote = _favoriteQuotes[index];
+                        return Card(
+                          elevation: 0,
+                          color: Colors.grey.shade100,
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          child: ListTile(
+                            title: Text(favQuote, style: const TextStyle(fontSize: 16)),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                              onPressed: () {
+                                // حذف من المفضلة وتحديث القائمة داخل وخارج البوتوم شيت
+                                setState(() {
+                                  _favoriteQuotes.remove(favQuote);
+                                });
+                                setModalState(() {});
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 600),
+      color: _backgroundColor,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          actions: [
+            // زر الانتقال للمفضلة في الـ AppBar
+            IconButton(
+              icon: Badge(
+                label: Text(_favoriteQuotes.length.toString()),
+                isLabelVisible: _favoriteQuotes.isNotEmpty,
+                child: const Icon(Icons.bookmark_border, size: 28, color: Colors.black87),
+              ),
+              onPressed: _showFavoritesBottomSheet,
+            ),
+            const SizedBox(width: 15),
+          ],
+        ),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.self_improvement,
+                    size: 80,
+                    color: Colors.black54,
+                  ),
+                  const SizedBox(height: 30),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    child: Text(
+                      _currentQuote,
+                      key: ValueKey(_currentQuote),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 25),
+
+                  // شريط الأدوات الصغير أسفل العبارة (النسخ والمفضلة)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.copy_rounded, color: Colors.black54),
+                        tooltip: 'Copy Quote',
+                        onPressed: _copyToClipboard,
+                      ),
+                      const SizedBox(width: 20),
+                      IconButton(
+                        icon: Icon(
+                          _favoriteQuotes.contains(_currentQuote)
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: _favoriteQuotes.contains(_currentQuote)
+                              ? Colors.redAccent
+                              : Colors.black54,
+                        ),
+                        tooltip: 'Save to Favorites',
+                        onPressed: _toggleFavorite,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  const Divider(height: 1),
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: _favoriteQuotes.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.favorite_border, size: 48, color: Colors.grey[300]),
-                                const SizedBox(height: 12),
-                                Text(
-                                  "No favorites saved yet.",
-                                  style: TextStyle(color: Colors.grey[400], fontSize: 15),
-                                ),
-                              ],
-                            ),
-                          )
-                        : ListView.separated(
-                            itemCount: _favoriteQuotes.length,
-                            separatorBuilder: (context, index) => const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final favorite = _favoriteQuotes[index];
-                              return Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[50],
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Colors.grey[100]!),
-                                ),
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        favorite,
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          color: Colors.grey[700],
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-                                      onPressed: () {
-                                        setState(() {
-                                          _favoriteQuotes.remove(favorite);
+                  const SizedBox(height: 40),
+                  ElevatedButton(
+                    onPressed: _generateHope,
+                    style: ElevatedButton.styleFrom(
+                      elevation: 2,
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.teal.shade700,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Generate Hope',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
